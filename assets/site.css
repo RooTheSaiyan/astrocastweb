@@ -185,6 +185,26 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 .foot-links a { padding: 8px 0; }
 .foot-links a:hover { color: var(--blue); }
 
+/* Shopify Buy Button inside each card */
+.product .price { margin: 4px 0 0; }
+.buy-slot { margin-top: auto; padding-top: 10px; min-height: 58px; }
+.buy-wait { display: inline-block; padding: 12px 0; color: var(--dim); font-size: 15px; }
+.buy-slot .shopify-buy__product { max-width: none !important; margin: 0 !important; text-align: left; }
+.buy-slot .shopify-buy__product__variant-selectors { margin: 0 0 10px; text-align: left; }
+.buy-slot .shopify-buy__option-select { margin-bottom: 10px; }
+.buy-slot .shopify-buy__option-select__label { display: block; margin-bottom: 4px; color: var(--soft); font: 600 14px/1.3 'Rajdhani', sans-serif; }
+.buy-slot .shopify-buy__option-select-wrapper { position: relative; border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; background: rgba(5,1,14,0.7); }
+.buy-slot .shopify-buy__option-select__select { width: 100%; min-height: 44px; padding: 8px 36px 8px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: 600 16px 'Rajdhani', sans-serif; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.buy-slot .shopify-buy__option-select__select option { background: #0d0620; color: var(--ink); }
+.buy-slot .shopify-buy__select-icon { position: absolute; right: 14px; top: 50%; width: 10px; transform: translateY(-50%); fill: var(--soft); pointer-events: none; }
+.buy-slot .shopify-buy__btn-wrapper { margin: 0; }
+.buy-slot .shopify-buy__btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 12px 20px; border: 0; border-radius: 40px; background: linear-gradient(90deg, var(--pink), var(--violet)); color: #fff; font: 700 13px 'Orbitron', sans-serif; letter-spacing: .4px; cursor: pointer; box-shadow: 0 0 14px rgba(255,62,200,0.35); transition: box-shadow .2s, transform .2s; }
+.buy-slot .shopify-buy__btn:hover { box-shadow: 0 0 26px rgba(255,62,200,0.7); transform: translateY(-1px); }
+.buy-slot .shopify-buy__btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.buy-slot .shopify-buy__btn.shopify-buy__btn-disabled, .buy-slot .shopify-buy__btn[disabled] { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.product.featured .buy-slot .shopify-buy__btn { max-width: 320px; }
+.shop-grid .product.featured .buy-slot .shopify-buy__option-select { max-width: 320px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
