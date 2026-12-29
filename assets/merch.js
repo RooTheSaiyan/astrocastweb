@@ -59,7 +59,7 @@ var MERCH = [
     price: "$34.99",
     img: "flat-bill-cap.jpg",
     blurb: "Structured five-panel cap in cotton twill with the full-color Astrocast logo and a green undervisor.",
-    options: "3 colors · one size"
+    options: "3 colors · one size, fits 18.9 to 23.6 in"
   },
   {
     id: "beanie",
@@ -83,6 +83,52 @@ var MERCH = [
   }
 ];
 
+/* Size charts, in inches, from Printify's size guide for each garment.
+   Rows are [size, width, length, sleeve]. */
+var SIZE_CHARTS = {
+  hoodie: {
+    tolerance: "1 inch",
+    rows: [["XS", 18, 26, 23.5], ["S", 20, 27, 24], ["M", 22, 28, 24.5], ["L", 24, 29, 25], ["XL", 26, 30, 25.5], ["2XL", 28, 31, 26], ["3XL", 30, 32, 26.5]]
+  },
+  "terminology-tee": { // Bella+Canvas 3001
+    tolerance: "1.5 inches",
+    rows: [["XS", 16.5, 27, 8.6], ["S", 18, 28, 8.9], ["M", 20, 29, 9.2], ["L", 22, 30, 9.5], ["XL", 24, 31, 9.7], ["2XL", 26, 32, 10], ["3XL", 28, 33, 10.4], ["4XL", 30, 34, 10.8], ["5XL", 32, 35, 11.2]]
+  },
+  "dark-tee": { // Gildan 64000
+    tolerance: "1.5 inches",
+    rows: [["XS", 16, 27, 8], ["S", 18, 28, 8.2], ["M", 20, 29, 8.5], ["L", 22, 30, 8.7], ["XL", 24, 31, 9], ["2XL", 26, 32, 9.3], ["3XL", 28, 33, 9.5], ["4XL", 30, 34, 9.7], ["5XL", 32, 35, 10]]
+  }
+};
+
+function openSizeChart(id, policies) {
+  var chart = SIZE_CHARTS[id];
+  var item = MERCH.filter(function (p) { return p.id === id; })[0];
+  if (!chart || !item) return;
+  var box = document.getElementById("sizeChart");
+  if (!box) {
+    box = document.createElement("dialog");
+    box.id = "sizeChart";
+    box.className = "size-dialog";
+    box.setAttribute("aria-labelledby", "sizeChartTitle");
+    box.addEventListener("click", function (e) {
+      if (e.target === box || e.target.closest(".size-close")) box.close();
+    });
+    document.body.appendChild(box);
+  }
+  box.innerHTML = '<div class="size-inner">' +
+    '<div class="size-head"><h2 id="sizeChartTitle">' + merchEscape(item.name) + '</h2>' +
+    '<button type="button" class="size-close" aria-label="Close size chart">×</button></div>' +
+    '<table><thead><tr><th scope="col">Size</th><th scope="col">Width</th><th scope="col">Length</th><th scope="col">Sleeve</th></tr></thead><tbody>' +
+    chart.rows.map(function (r) {
+      return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '″</td><td>' + r[2] + '″</td><td>' + r[3] + '″</td></tr>';
+    }).join("") + '</tbody></table>' +
+    '<p>These are measurements of the garment lying flat, in inches. Width is armpit to armpit. Expect up to ' + chart.tolerance + ' of variation.</p>' +
+    '<p><b>Easy way to pick:</b> lay a favorite shirt or hoodie flat, measure across the chest, and match the width.</p>' +
+    '<p>Each one is printed just for you, so we can\'t exchange wrong sizes. <a href="' + policies + '">See our policies</a></p>' +
+  '</div>';
+  box.showModal();
+}
+
 function merchEscape(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -96,6 +142,11 @@ function renderMerch() {
   Array.prototype.forEach.call(grids, function (grid) {
     var base = grid.getAttribute("data-base") || "images/merch/";
     var detail = grid.getAttribute("data-detail") === "1";
+    var policies = (grid.getAttribute("data-policies") || "policies/") + "#returns";
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest(".size-btn");
+      if (b) openSizeChart(b.getAttribute("data-size-chart"), policies);
+    });
     grid.innerHTML = MERCH.filter(function (p) { return !p.hidden; }).map(function (p) {
       return '<article class="product' + (p.featured ? " featured" : "") + '" id="' + merchEscape(p.id) + '">' +
         '<div class="product-img">' +
@@ -107,6 +158,7 @@ function renderMerch() {
           (detail ? '<p class="product-blurb">' + merchEscape(p.blurb) + '</p>' : '') +
           (detail ? '<p class="product-options">' + merchEscape(p.options) + '</p>' : '') +
           '<p class="price">' + merchEscape(p.price) + '</p>' +
+          (SIZE_CHARTS[p.id] ? '<p class="fit-note"><button type="button" class="size-btn" data-size-chart="' + merchEscape(p.id) + '" aria-label="Size chart for ' + merchEscape(p.name) + '">Size chart</button> <span>No size exchanges</span></p>' : '') +
           '<div class="buy-slot" data-shopify-id="' + merchEscape(p.shopifyId) + '">' +
             '<span class="buy-wait">Loading sizes…</span>' +
           '</div>' +
