@@ -42,6 +42,7 @@ var MERCH = [
   },
   {
     id: "dad-cap",
+    hidden: true, // off the site for now: costs too much to make. Delete this line to bring it back.
     shopifyId: "15661859012973",
     name: "The Astrocast Dad Cap",
     tag: "Telescope on the back",
@@ -95,7 +96,7 @@ function renderMerch() {
   Array.prototype.forEach.call(grids, function (grid) {
     var base = grid.getAttribute("data-base") || "images/merch/";
     var detail = grid.getAttribute("data-detail") === "1";
-    grid.innerHTML = MERCH.map(function (p) {
+    grid.innerHTML = MERCH.filter(function (p) { return !p.hidden; }).map(function (p) {
       return '<article class="product' + (p.featured ? " featured" : "") + '" id="' + merchEscape(p.id) + '">' +
         '<div class="product-img">' +
           '<img src="' + base + merchEscape(p.img) + '" alt="' + merchEscape(p.name) + '" loading="lazy" width="720" height="720">' +
