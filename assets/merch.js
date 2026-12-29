@@ -248,6 +248,69 @@ function buyOptions() {
   };
 }
 
+/* Shopify's picker starts on the first size, so a rushed shopper could order an XS
+   by accident. This makes them choose: the Size box starts on "Choose a size" and
+   Add to cart won't work until they do. One-size items are left alone. */
+var SIZE_PROMPT = "Choose a size";
+
+function requireSize(slot) {
+  var chosen = false;
+
+  function sizeSelect() {
+    var selects = slot.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var label = selects[i].id && slot.querySelector('label[for="' + selects[i].id + '"]');
+      var name = (selects[i].name || "") + " " + (label ? label.textContent : "");
+      var real = selects[i].querySelectorAll("option:not([data-prompt])").length;
+      if (/\bsize\b/i.test(name) && real > 1) return selects[i];
+    }
+    return null;
+  }
+
+  // Shopify redraws the picker after every change, so this runs again each time.
+  function sync() {
+    var select = sizeSelect();
+    var button = slot.querySelector(".shopify-buy__btn");
+    if (!select || !button) return;
+    var prompt = select.querySelector("option[data-prompt]");
+    if (chosen) {
+      if (prompt) prompt.remove();
+      if (button.textContent.trim() === SIZE_PROMPT) button.textContent = "Add to cart";
+      return;
+    }
+    if (!prompt) {
+      prompt = document.createElement("option");
+      prompt.setAttribute("data-prompt", "");
+      prompt.value = "";
+      prompt.disabled = true;
+      prompt.textContent = SIZE_PROMPT;
+      select.insertBefore(prompt, select.firstChild);
+    }
+    if (select.value !== "") prompt.selected = true;
+    if (button.textContent.trim() !== SIZE_PROMPT) button.textContent = SIZE_PROMPT;
+  }
+
+  slot.addEventListener("change", function (e) {
+    if (e.target !== sizeSelect() || !e.target.value) return;
+    chosen = true;
+    slot.classList.remove("needs-size");
+    setTimeout(sync, 0);
+  }, true);
+
+  // Runs before Shopify's own click handler, so nothing reaches the cart without a size.
+  slot.addEventListener("click", function (e) {
+    var select = sizeSelect();
+    if (chosen || !select || !e.target.closest(".shopify-buy__btn")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    slot.classList.add("needs-size");
+    select.focus();
+  }, true);
+
+  new MutationObserver(sync).observe(slot, { childList: true, subtree: true });
+  sync();
+}
+
 function buyFallback(slot) {
   slot.innerHTML = '<span class="buy-wait">Coming to the shop soon</span>';
 }
@@ -265,6 +328,7 @@ function loadBuyButtons() {
       Array.prototype.forEach.call(slots, function (slot) {
         var id = slot.getAttribute("data-shopify-id");
         slot.innerHTML = "";
+        requireSize(slot);
         var done = ui.createComponent("product", {
           id: id,
           node: slot,

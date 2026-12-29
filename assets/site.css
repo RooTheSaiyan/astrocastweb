@@ -203,6 +203,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 .buy-slot .shopify-buy__option-select__label { display: block; margin-bottom: 4px; color: var(--soft); font: 600 14px/1.3 'Rajdhani', sans-serif; }
 .buy-slot .shopify-buy__option-select-wrapper { position: relative; border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; background: rgba(5,1,14,0.7); }
 .buy-slot .shopify-buy__option-select__select { width: 100%; min-height: 44px; padding: 8px 36px 8px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: 600 16px 'Rajdhani', sans-serif; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.buy-slot.needs-size .shopify-buy__option-select-wrapper:has(option[data-prompt]) { border-color: var(--pink); box-shadow: 0 0 14px rgba(255,62,200,0.45); }
 .buy-slot .shopify-buy__option-select__select option { background: #0d0620; color: var(--ink); }
 .buy-slot .shopify-buy__select-icon { position: absolute; right: 14px; top: 50%; width: 10px; transform: translateY(-50%); fill: var(--soft); pointer-events: none; }
 .buy-slot .shopify-buy__btn-wrapper { margin: 0; }
