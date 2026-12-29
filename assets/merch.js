@@ -76,7 +76,7 @@ var MERCH = [
     name: "Just Say No to Light Pollution Bumper Sticker",
     tag: "With a QR code to the show",
     price: "$14.99",
-    img: "sticker.jpg",
+    img: "sticker-night.jpg",
     blurb: "11 by 3 inch matte vinyl sticker for your car. The QR code sends people straight to the podcast.",
     options: "11 × 3 in · weatherproof"
   }
