@@ -26,7 +26,8 @@ var MERCH = [
     name: "Astro-Terminology Tee",
     tag: "Every word you hear on the show",
     price: "from $39.99",
-    img: "terminology-tee.jpg",
+    img: "terminology-tee.jpg?v=2",
+    views: [["Back", "terminology-tee.jpg?v=2"], ["Front", "terminology-tee-front.jpg"], ["Neck", "terminology-tee-neck.jpg"]],
     blurb: "Soft jersey tee with the logo over the heart and a retro back print framed by astronomy terms.",
     options: "10 colors · XS to 5XL"
   },
@@ -36,8 +37,9 @@ var MERCH = [
     name: "Astronomers Do It in the Dark Tee",
     tag: "Softstyle crew neck",
     price: "from $39.99",
-    img: "dark-tee.jpg",
-    blurb: "Lightweight ring-spun cotton tee with The Astrocast on the front and a space quote on the back.",
+    img: "dark-tee.jpg?v=2",
+    views: [["Back", "dark-tee.jpg?v=2"], ["Front", "dark-tee-front.jpg"], ["Neck", "dark-tee-neck.jpg"]],
+    blurb: "Lightweight ring-spun cotton tee with The Astrocast on the front and a Captain Cumulus quote on the back.",
     options: "Black · XS to 5XL"
   },
   {
@@ -146,11 +148,20 @@ function renderMerch() {
     grid.addEventListener("click", function (e) {
       var b = e.target.closest(".size-btn");
       if (b) openSizeChart(b.getAttribute("data-size-chart"), policies);
+      var v = e.target.closest(".view-btn");
+      if (v) {
+        var box = v.closest(".product-img");
+        box.querySelector("img").src = v.getAttribute("data-src");
+        Array.prototype.forEach.call(box.querySelectorAll(".view-btn"), function (o) { o.setAttribute("aria-pressed", String(o === v)); });
+      }
     });
     grid.innerHTML = MERCH.filter(function (p) { return !p.hidden; }).map(function (p) {
       return '<article class="product' + (p.featured ? " featured" : "") + '" id="' + merchEscape(p.id) + '">' +
         '<div class="product-img">' +
           '<img src="' + base + merchEscape(p.img) + '" alt="' + merchEscape(p.name) + '" loading="lazy" width="720" height="720">' +
+          (p.views ? '<div class="view-btns" role="group" aria-label="Photos of ' + merchEscape(p.name) + '">' + p.views.map(function (v, i) {
+            return '<button type="button" class="view-btn" data-src="' + base + merchEscape(v[1]) + '" aria-pressed="' + (i === 0) + '">' + merchEscape(v[0]) + '</button>';
+          }).join("") + '</div>' : '') +
         '</div>' +
         '<div class="product-body">' +
           '<p class="product-tag">' + merchEscape(p.tag) + '</p>' +
