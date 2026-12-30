@@ -16,6 +16,7 @@ var MERCH = [
     tag: "Bortle 1 skies for all",
     price: "$57.99",
     img: "hoodie.jpg",
+    views: [["Front, worn by Roo", "hoodie.jpg"], ["Back", "hoodie-back-real.jpg"]],
     blurb: "Heavy black fleece hoodie with the Bortle 1 for Earth equation and FIGHT LIGHT POLLUTION on the chest, and The Astrocast lettering on the back.",
     options: "Black · XS to 3XL",
     featured: true
@@ -27,7 +28,7 @@ var MERCH = [
     tag: "Every word you hear on the show",
     price: "from $39.99",
     img: "terminology-tee.jpg?v=2",
-    views: [["Back", "terminology-tee.jpg?v=2"], ["Front", "terminology-tee-front.jpg"], ["Neck", "terminology-tee-neck.jpg"]],
+    views: [["Back", "terminology-tee.jpg?v=2"], ["Front", "terminology-tee-front.jpg"], ["Neck", "terminology-tee-neck.jpg"], ["Worn in orange", "terminology-tee-real.jpg"]],
     blurb: "Soft jersey tee with the logo over the heart and a retro back print framed by astronomy terms.",
     options: "10 colors to 4XL · black and white to 5XL"
   },
@@ -38,7 +39,7 @@ var MERCH = [
     tag: "Softstyle crew neck",
     price: "from $39.99",
     img: "dark-tee.jpg?v=2",
-    views: [["Back", "dark-tee.jpg?v=2"], ["Front", "dark-tee-front.jpg"], ["Neck", "dark-tee-neck.jpg"]],
+    views: [["Back", "dark-tee.jpg?v=2"], ["Front", "dark-tee-front.jpg"], ["Neck", "dark-tee-neck.jpg"], ["Worn by Roo at the telescope", "dark-tee-real.jpg"]],
     blurb: "Lightweight ring-spun cotton tee with The Astrocast on the front and a Captain Cumulus quote on the back.",
     options: "Black · XS to 5XL"
   },
@@ -60,6 +61,7 @@ var MERCH = [
     tag: "Snapback",
     price: "$34.99",
     img: "flat-bill-cap.jpg",
+    views: [["Front", "flat-bill-cap.jpg"], ["Worn by Roo", "flat-bill-cap-real.jpg"]],
     start: { Color: "Black/Grey" }, // the one in the photo
     blurb: "Structured five-panel cap in cotton twill with the full-color Astrocast logo and a green undervisor.",
     options: "3 colors · one size, fits 18.9 to 23.6 in"
@@ -71,6 +73,7 @@ var MERCH = [
     tag: "For cold nights at the scope",
     price: "$29.99",
     img: "beanie.jpg",
+    views: [["Royal", "beanie.jpg"], ["Black, worn by Roo", "beanie-real.jpg"]],
     start: { Color: "Royal" }, // the one in the photo
     blurb: "Cuffed knit beanie with embroidered Astrocast lettering. Warm, stretchy and made for long sessions.",
     options: "Royal, black or baby pink"
@@ -82,6 +85,7 @@ var MERCH = [
     tag: "With a QR code to the show",
     price: "$11.99",
     img: "sticker-night.jpg",
+    views: [["Design", "sticker-night.jpg"], ["On a truck bumper", "sticker-real.jpg"]],
     blurb: "11 by 3 inch matte vinyl sticker for your car. The QR code sends people straight to the podcast.",
     options: "11 × 3 in · weatherproof"
   }
@@ -150,22 +154,25 @@ function renderMerch() {
     grid.addEventListener("click", function (e) {
       var b = e.target.closest(".size-btn");
       if (b) openSizeChart(b.getAttribute("data-size-chart"), policies);
-      var v = e.target.closest(".view-btn");
+      var v = e.target.closest(".thumb");
       if (v) {
-        var box = v.closest(".product-img");
-        box.querySelector("img").src = v.getAttribute("data-src");
-        Array.prototype.forEach.call(box.querySelectorAll(".view-btn"), function (o) { o.setAttribute("aria-pressed", String(o === v)); });
+        var card = v.closest(".product");
+        var photo = card.querySelector(".product-img img");
+        photo.src = v.getAttribute("data-src");
+        photo.alt = v.getAttribute("data-alt");
+        Array.prototype.forEach.call(card.querySelectorAll(".thumb"), function (o) { o.setAttribute("aria-pressed", String(o === v)); });
       }
     });
     grid.innerHTML = MERCH.filter(function (p) { return !p.hidden; }).map(function (p) {
       return '<article class="product' + (p.featured ? " featured" : "") + '" id="' + merchEscape(p.id) + '">' +
         '<div class="product-img">' +
           '<img src="' + base + merchEscape(p.img) + '" alt="' + merchEscape(p.name) + '" loading="lazy" width="720" height="720">' +
-          (p.views ? '<div class="view-btns" role="group" aria-label="Photos of ' + merchEscape(p.name) + '">' + p.views.map(function (v, i) {
-            return '<button type="button" class="view-btn" data-src="' + base + merchEscape(v[1]) + '" aria-pressed="' + (i === 0) + '">' + merchEscape(v[0]) + '</button>';
-          }).join("") + '</div>' : '') +
         '</div>' +
         '<div class="product-body">' +
+          (p.views ? '<div class="thumbs" role="group" aria-label="Photos of ' + merchEscape(p.name) + '">' + p.views.map(function (v, i) {
+            return '<button type="button" class="thumb" data-src="' + base + merchEscape(v[1]) + '" data-alt="' + merchEscape(p.name + ": " + v[0]) + '" aria-label="' + merchEscape(v[0]) + '" title="' + merchEscape(v[0]) + '" aria-pressed="' + (i === 0) + '">' +
+              '<img src="' + base + "thumbs/" + merchEscape(v[1]) + '" alt="" loading="lazy" width="120" height="120"></button>';
+          }).join("") + '</div>' : '') +
           '<p class="product-tag">' + merchEscape(p.tag) + '</p>' +
           '<h3>' + merchEscape(p.name) + '</h3>' +
           (detail ? '<p class="product-blurb">' + merchEscape(p.blurb) + '</p>' : '') +
