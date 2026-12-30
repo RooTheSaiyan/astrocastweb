@@ -29,7 +29,7 @@ var MERCH = [
     img: "terminology-tee.jpg?v=2",
     views: [["Back", "terminology-tee.jpg?v=2"], ["Front", "terminology-tee-front.jpg"], ["Neck", "terminology-tee-neck.jpg"]],
     blurb: "Soft jersey tee with the logo over the heart and a retro back print framed by astronomy terms.",
-    options: "10 colors · XS to 5XL"
+    options: "10 colors to 4XL · black and white to 5XL"
   },
   {
     id: "dark-tee",
@@ -60,6 +60,7 @@ var MERCH = [
     tag: "Snapback",
     price: "$34.99",
     img: "flat-bill-cap.jpg",
+    start: { Color: "Black/Grey" }, // the one in the photo
     blurb: "Structured five-panel cap in cotton twill with the full-color Astrocast logo and a green undervisor.",
     options: "3 colors · one size, fits 18.9 to 23.6 in"
   },
@@ -70,6 +71,7 @@ var MERCH = [
     tag: "For cold nights at the scope",
     price: "$29.99",
     img: "beanie.jpg",
+    start: { Color: "Royal" }, // the one in the photo
     blurb: "Cuffed knit beanie with embroidered Astrocast lettering. Warm, stretchy and made for long sessions.",
     options: "Royal, black or baby pink"
   },
@@ -168,7 +170,7 @@ function renderMerch() {
           '<h3>' + merchEscape(p.name) + '</h3>' +
           (detail ? '<p class="product-blurb">' + merchEscape(p.blurb) + '</p>' : '') +
           (detail ? '<p class="product-options">' + merchEscape(p.options) + '</p>' : '') +
-          '<p class="price">' + merchEscape(p.price) + '</p>' +
+          '<p class="price" aria-live="polite">' + merchEscape(p.price) + '</p>' +
           (SIZE_CHARTS[p.id] ? '<p class="fit-note"><button type="button" class="size-btn" data-size-chart="' + merchEscape(p.id) + '" aria-label="Size chart for ' + merchEscape(p.name) + '">Size chart</button> <span>No size exchanges</span></p>' : '') +
           '<div class="buy-slot" data-shopify-id="' + merchEscape(p.shopifyId) + '">' +
             '<span class="buy-wait">Loading sizes…</span>' +
@@ -264,7 +266,7 @@ function buyOptions() {
    Add to cart won't work until they do. One-size items are left alone. */
 var SIZE_PROMPT = "Choose a size";
 
-function requireSize(slot) {
+function requireSize(slot, onChoose) {
   var chosen = false;
 
   function sizeSelect() {
@@ -305,7 +307,7 @@ function requireSize(slot) {
     if (e.target !== sizeSelect() || !e.target.value) return;
     chosen = true;
     slot.classList.remove("needs-size");
-    setTimeout(sync, 0);
+    setTimeout(function () { sync(); onChoose(); }, 0);
   }, true);
 
   // Runs before Shopify's own click handler, so nothing reaches the cart without a size.
@@ -320,6 +322,17 @@ function requireSize(slot) {
 
   new MutationObserver(sync).observe(slot, { childList: true, subtree: true });
   sync();
+  return function () { return chosen || !sizeSelect(); };
+}
+
+/* Shows the price of the size and color picked. Until there's a size, or if that
+   combination isn't made, the card keeps its own price ("from $39.99"). */
+function showPrice(slot, item, component, ready) {
+  var el = slot.closest(".product").querySelector(".price");
+  var variant = component && component.selectedVariant;
+  var money = variant && variant.price && (variant.price.amount || variant.price);
+  var text = ready && money ? "$" + Number(money).toFixed(2) : item.price;
+  if (el.textContent !== text) el.textContent = text;
 }
 
 function buyFallback(slot) {
@@ -339,12 +352,28 @@ function loadBuyButtons() {
       Array.prototype.forEach.call(slots, function (slot) {
         var id = slot.getAttribute("data-shopify-id");
         slot.innerHTML = "";
-        requireSize(slot);
+        var item = MERCH.filter(function (p) { return p.shopifyId === id; })[0];
+        var component = null;
+        var started = false;
+        var update = function () { showPrice(slot, item, component, hasSize()); };
+        var hasSize = requireSize(slot, update);
+        var options = buyOptions();
+        options.product.events = {
+          afterRender: function (c) {
+            component = c;
+            update();
+            if (started) return;
+            started = true;
+            Object.keys(item.start || {}).forEach(function (name) {
+              setTimeout(function () { c.updateVariant(name, item.start[name]); }, 0);
+            });
+          }
+        };
         var done = ui.createComponent("product", {
           id: id,
           node: slot,
           moneyFormat: "%24%7B%7Bamount%7D%7D",
-          options: buyOptions()
+          options: options
         });
         if (done && done.catch) done.catch(function () { buyFallback(slot); });
         // a product that isn't on the Buy Button channel yet renders nothing
